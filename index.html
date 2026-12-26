@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="bn"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Text to vectors explained</title>
+<meta name="claude:search" content="An interactive NLP study page in Bangla and English, with a language switch. It explains Bag of Words, TF-IDF, Word2Vec, GloVe, fastText, using vectors in ML models, and what LLMs use today. Each topic opens with a simple worked example in steps and a practice question with its answer, then has at least three examples, and most let you type your own text and see the numbers change. Each topic has its own bright colour, and an animated word hops up a rainbow staircase on top.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wdth,wght@75..100,400..800&family=Hind+Siliguri:wght@400;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#120d0b);--ink:light-dark(#111,#f7efec);--soft:light-dark(#f3f1f0,#241a17);--mid:light-dark(#5b5552,#b9aca6);--line:light-dark(#111,#6b5a53);--hot:#ff4a1c;--tint:light-dark(#ffd9cd,#5c2212)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:120px}
+html:not([data-lang=en]) .en,html[data-lang=en] .bn{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.65 "Hind Siliguri","Noto Sans Bengali",sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Anek Bangla","Hind Siliguri",sans-serif;font-stretch:80%;line-height:1.12;margin:0;text-wrap:balance}
+h1{font-size:clamp(34px,5.4vw,52px);font-weight:800}
+h2{font-size:clamp(32px,4.4vw,44px);font-weight:800}
+h3{font-size:22px;font-weight:700;margin:32px 0 8px}
+p{margin:10px 0;max-width:68ch}
+.wrap{max-width:1240px;margin:auto;padding-inline:max(5vw,16px)}
+header{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:2px solid var(--line)}
+header .wrap{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;column-gap:20px}
+nav{display:flex;overflow-x:auto;gap:18px}
+nav a{flex:none;color:inherit;text-decoration:none;font-weight:600;font-size:15px;line-height:44px}
+nav a:hover{text-decoration:underline;text-decoration-color:var(--hot);text-decoration-thickness:3px}
+.seg{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+header .seg{margin:6px 0;gap:0}
+button,input,textarea,select{font:inherit;font-size:16px;color:inherit}
+button{min-height:44px;padding:6px 16px;border:2px solid var(--line);background:none;cursor:pointer;font-weight:600;text-align:start}
+header button{padding:4px 14px}
+button[aria-pressed=true]{background:var(--hot);color:#111;border-color:var(--hot)}
+:focus-visible{outline:3px solid var(--hot);outline-offset:3px}
+input[type=text],textarea{width:100%;background:var(--bg);border:2px solid var(--line);padding:10px 12px;min-height:44px;border-radius:0}
+textarea{min-height:112px;resize:vertical}
+input[type=range]{accent-color:var(--hot);width:180px;height:44px}
+label{font-weight:600;display:block;margin-top:12px}
+.stairs{position:relative;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-items:end;height:clamp(300px,44vw,440px);margin-top:-30px}
+.stairs a{background:var(--s);animation:rise .8s cubic-bezier(.2,1.3,.4,1) backwards;transform-origin:bottom;color:#111;text-decoration:none;padding:12px clamp(6px,1.4vw,20px);font-weight:600;line-height:1.35;font-size:clamp(13px,1.6vw,17px);overflow:hidden}
+.stairs b{display:block;font:800 clamp(16px,2.8vw,32px)/1.1 "Anek Bangla",sans-serif;font-stretch:75%;margin-bottom:6px}
+.stairs a:hover{background:#111;color:#fff}
+.hero{padding-top:clamp(24px,4vw,48px)}
+.hero p{max-width:46ch}
+section{padding-block:clamp(36px,5vw,72px)}
+section{--tint:color-mix(in srgb,var(--c) 45%,var(--bg));--mid:light-dark(#3b3634,#c9bdb8);background:var(--g)}
+#bow{--c:#ffd23f;--g:light-dark(#ffd23f,#3a2c00);--hot:#ff7a6b}
+#tfidf{--c:#45d6c8;--g:light-dark(#45d6c8,#04332f);--hot:#ffdf3d}
+#w2v{--c:#ff9ccb;--g:light-dark(#ff9ccb,#430f2b);--hot:#5cdcff}
+#glove{--c:#ffab52;--g:light-dark(#ffab52,#402000);--hot:#8fe36b}
+#ml{--c:#86c2ff;--g:light-dark(#86c2ff,#0a2a4d);--hot:#ffd23f}
+#llm{--c:#c2a8ff;--g:light-dark(#c2a8ff,#291650);--hot:#ff93bd}
+section button,.note{background:var(--bg)}
+.wrap>.two>div:last-child,#x-o .two>div,#ana>div{background:var(--bg);padding:clamp(14px,2vw,24px)}
+.two{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(20px,4vw,56px);margin-top:16px}
+.note{padding:12px 16px;max-width:none}
+.scroll,pre{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{padding:8px 10px;text-align:start;border-bottom:1px solid var(--mid);vertical-align:top}
+thead th{border-bottom:2px solid var(--line)}
+.n{text-align:center}.hit{background:var(--hot);color:#111;font-weight:600}.z{color:var(--mid)}
+.big{font:800 40px/1.1 "Anek Bangla",sans-serif;font-stretch:80%}
+.facts{display:flex;flex-wrap:wrap;gap:12px 36px;margin:18px 0}
+.facts div{max-width:240px;line-height:1.4}
+.bar{display:grid;grid-template-columns:110px minmax(0,1fr) 58px;gap:10px;align-items:center;margin:6px 0}
+.bar i{display:block;height:22px;border:2px solid var(--line);background:var(--hot);transform-origin:left;min-width:2px}
+.words{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.words span{padding:4px 10px;background:var(--soft);line-height:1.5}
+section .words span.hit{background:var(--hot)!important}.words button.ctx{background:var(--tint)}
+.sp{font-size:14px}.sp th,.sp td{padding:6px}
+pre{background:#1a1412;color:#f7efec;padding:16px;font:14px/1.6 ui-monospace,Consolas,monospace;margin:12px 0}
+svg{display:block;width:100%;height:auto}svg text{fill:var(--ink);font:600 15px "Hind Siliguri",sans-serif}
+.story{background:var(--bg);padding:clamp(16px,2.6vw,32px);margin:24px 0}
+.story h3{font-size:clamp(24px,3vw,32px);margin:0 0 6px}
+.story ol{list-style:none;padding:0;margin:20px 0;display:grid;grid-template-columns:repeat(var(--k),minmax(0,1fr));gap:12px}
+.story li{background:var(--tint);padding:16px;margin:0}
+.story li>b{display:block;font:700 20px/1.25 "Anek Bangla",sans-serif;font-stretch:85%;margin-bottom:6px}
+.story .eq{display:block;font-weight:600;background:var(--bg);padding:6px 10px;margin:8px 0;overflow-wrap:break-word}
+.story .rem{background:var(--hot);color:#111;padding:12px 16px;max-width:none;font-weight:600}
+summary{cursor:pointer;font-weight:600;min-height:44px;padding:9px 16px;border:2px solid var(--line);width:fit-content}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
+ul{padding-inline-start:20px;margin:8px 0}li{margin:5px 0}
+ol.flow{list-style:none;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
+ol.flow li{background:var(--tint);padding:14px;margin:0;line-height:1.4}ol.flow li:last-child{background:var(--hot);color:#111}
+ol.flow b{display:block}
+.small{font-size:14px;color:var(--mid)}
+#hop{position:absolute;transform:translateX(-50%);transition:left .6s ease-in-out,bottom .6s ease-in-out;padding-bottom:8px;pointer-events:none}
+#hop b{display:block;margin:0;background:var(--ink);color:var(--bg);padding:5px 10px;font:700 clamp(13px,1.8vw,20px)/1.4 "Anek Bangla",sans-serif;white-space:nowrap;border-radius:8px}
+#hop.j b{animation:hop .6s ease-out}
+@keyframes hop{45%{transform:translateY(-34px) rotate(-7deg)}80%{transform:scale(1.1,.85)}}
+@keyframes rise{from{transform:scaleY(0)}}
+@keyframes grow{from{transform:scaleX(0)}}
+@keyframes pop{from{transform:scale(.3);opacity:0}70%{transform:scale(1.12)}}
+@keyframes draw{from{stroke-dashoffset:1}}
+.go .bar i{animation:grow .7s ease-out backwards}
+.go .words>*,.go td.n,.go .big,.go#flow li,.go.story li{animation:pop .45s ease-out backwards}
+.go svg path[pathLength]{stroke-dasharray:1;animation:draw 1.1s ease-out backwards}
+@media(prefers-reduced-motion:reduce){*,*::before{animation:none!important;transition:none!important}#hop-b,#w-p{display:none}}
+@media(max-width:760px){.story ol,.two,.three{grid-template-columns:minmax(0,1fr)}ol.flow{grid-template-columns:minmax(0,1fr)}.stairs{margin-top:0;height:330px}.stairs a>span{font-size:13px}}
+@media(max-width:600px){table{font-size:14px}th,td{padding:7px 6px}.bar{grid-template-columns:84px minmax(0,1fr) 52px}}
+</style></head><body>
+<header><div class="wrap">
+<nav aria-label="Topics"><a href="#bow">BoW</a><a href="#tfidf">TF-IDF</a><a href="#w2v">Word2Vec</a><a href="#glove">GloVe, fastText</a><a href="#ml">ML</a><a href="#llm">LLM</a></nav>
+<div class="seg" role="group" aria-label="Language / ভাষা"><button id="l-bn" lang="bn">বাংলা</button><button id="l-en" lang="en">English</button></div>
+</div></header>
+<main>
+<div class="wrap hero">
+<h1><span class="bn">লেখা কীভাবে সংখ্যা হয়</span><span class="en">How text becomes numbers</span></h1>
+<p class="bn">কম্পিউটার শব্দ বোঝে না, সংখ্যা বোঝে। প্রতিটি ধাপ আগেরটির একটি দুর্বলতা ঠিক করে।</p>
+<p class="en">Computers don't understand words, only numbers. Each step fixes a weakness of the one before.</p>
+<button type="button" id="hop-b"></button>
+</div>
+<div class="stairs" id="stairs"></div>
+
+<section id="bow"><div class="wrap">
+<h2><span class="bn">Bag of Words শুধু শব্দ গোনে</span><span class="en">Bag of Words only counts</span></h2>
+<p class="bn">সব আলাদা শব্দ নিয়ে একটি তালিকা (vocabulary) হয়। তারপর প্রতিটি বাক্যে কোন শব্দ কতবার আছে তা লেখা হয়। sklearn-এ এই কাজ করে <code>CountVectorizer</code>।</p>
+<p class="en">All the distinct words form a list (the vocabulary). Then you write how many times each word occurs in each sentence. In sklearn, <code>CountVectorizer</code> does this.</p>
+<div class="story" id="s-bow"></div>
+<h3><span class="bn">এবার নিজে চালিয়ে দেখুন</span><span class="en">Now try it live</span></h3>
+<div class="two"><div>
+<div class="seg" id="bow-c"></div>
+<label for="bow-t"><span class="bn">নিজে লিখে দেখুন, এক লাইনে একটি বাক্য</span><span class="en">Try your own, one sentence per line</span></label>
+<textarea id="bow-t" rows="4"></textarea><div id="bow-n"></div>
+</div><div id="bow-o"></div></div>
+<h3><span class="bn">সীমাবদ্ধতা</span><span class="en">Limitations</span></h3>
+<ul class="bn"><li><b>ক্রম হারায়:</b> কে কাকে কামড়াল বোঝা যায় না।</li><li><b>অর্থ নেই:</b> good আর great সম্পূর্ণ আলাদা দুটি শব্দ।</li><li><b>Sparse:</b> vocabulary বড় হলে vector-এর বেশিরভাগই 0।</li><li><b>OOV:</b> training-এ না দেখা শব্দ বাদ পড়ে যায়।</li></ul>
+<ul class="en"><li><b>Order is lost:</b> you can't tell who bit whom.</li><li><b>No meaning:</b> good and great are two unrelated words.</li><li><b>Sparse:</b> with a large vocabulary, most of the vector is 0.</li><li><b>OOV:</b> words not seen in training are dropped.</li></ul>
+</div></section>
+
+<section id="tfidf"><div class="wrap">
+<h2><span class="bn">TF-IDF গুরুত্বপূর্ণ শব্দ খোঁজে</span><span class="en">TF-IDF finds the words that matter</span></h2>
+<p class="bn">যে শব্দ এই document-এ বেশি কিন্তু অন্যগুলোতে কম, তার মান বেশি। যে শব্দ সবখানে আছে, তার মান কম।</p>
+<p class="en">A word scores high if it is frequent in this document but rare in the others. A word found everywhere scores low.</p>
+<div class="story" id="s-tfidf"></div>
+<h3><span class="bn">এবার নিজে চালিয়ে দেখুন</span><span class="en">Now try it live</span></h3>
+<pre>TF     = count of word in document / total words in document
+IDF    = log10(total documents / documents containing the word)
+TF-IDF = TF × IDF</pre>
+<div class="two"><div>
+<div class="seg" id="tf-c"></div>
+<label for="tf-t"><span class="bn">এক লাইনে একটি document</span><span class="en">One document per line</span></label>
+<textarea id="tf-t" rows="4"></textarea>
+<label><span class="bn">কোন সূত্র?</span><span class="en">Which formula?</span></label>
+<div class="seg" id="tf-m"></div>
+<div id="tf-n"></div>
+</div><div><div class="seg" id="tf-d"></div><div id="tf-o"></div></div></div>
+</div></section>
+
+<section id="w2v"><div class="wrap">
+<h2><span class="bn">Word2Vec আশেপাশের শব্দ থেকে অর্থ শেখে</span><span class="en">Word2Vec learns meaning from neighbours</span></h2>
+<p class="bn">একই রকম প্রসঙ্গে ব্যবহৃত শব্দের vector কাছাকাছি হয়। ছোট একটি neural network অনুমানের খেলা খেলে এই vector শেখে।</p>
+<p class="en">Words used in similar contexts get similar vectors. A small neural network learns them by playing a guessing game.</p>
+<div class="story" id="s-w2v"></div>
+<h3><span class="bn">এবার নিজে চালিয়ে দেখুন</span><span class="en">Now try it live</span></h3>
+<div class="two"><div>
+<div class="seg" id="w-c"></div>
+<label for="w-t"><span class="bn">বাক্য</span><span class="en">Sentence</span></label><input type="text" id="w-t">
+<label for="w-w">Window: <span id="w-v"></span></label><input type="range" id="w-w" min="1" max="3">
+<div class="seg" id="w-m"></div><button type="button" id="w-p"></button>
+</div><div id="w-o" aria-live="polite"></div></div>
+<h3><span class="bn">শব্দ দিয়ে যোগ-বিয়োগ</span><span class="en">Arithmetic with words</span></h3>
+<p class="bn">একই সম্পর্ক মানে একই দিকের তীর। PCA বা t-SNE দিয়ে বড় vector-কে এভাবেই 2D-তে দেখা হয়।</p>
+<p class="en">The same relationship is an arrow in the same direction. PCA or t-SNE is used to view large vectors in 2D like this.</p>
+<div class="three" id="ana"></div>
+<p class="small"><span class="bn">ছবির অবস্থানগুলো বোঝানোর জন্য আঁকা, আসল model-এর নয়।</span><span class="en">Positions are drawn for illustration, not taken from a real model.</span></p>
+<h3>Gensim</h3>
+<pre>from gensim.models import Word2Vec
+sents = [["i","eat","rice"], ["i","eat","bread"], ["cats","eat","fish"]]
+model = Word2Vec(sents, vector_size=50, window=2, min_count=1, sg=1)  # sg=0: CBOW
+model.wv["rice"]               # vector
+model.wv.most_similar("rice")  # needs a large corpus for good results</pre>
+</div></section>
+
+<section id="glove"><div class="wrap">
+<h2><span class="bn">GloVe পুরো corpus দেখে, fastText শব্দ ভাঙে</span><span class="en">GloVe reads the whole corpus, fastText splits words</span></h2>
+<div class="story" id="s-glove"></div>
+<div class="story" id="s-ft"></div>
+<div class="two"><div>
+<h3>GloVe</h3>
+<p class="bn">কোন শব্দ কোনটির পাশে কতবার আসে (co-occurrence), তার অনুপাত থেকে vector শেখে। ice আর steam-এর উদাহরণ:</p>
+<p class="en">It learns vectors from how often words appear near each other (co-occurrence), using the ratios. The ice and steam example:</p>
+<table><thead><tr><th><span class="bn">শব্দ</span><span class="en">Word</span></th><th>P(ice) / P(steam)</th><th><span class="bn">মানে</span><span class="en">Meaning</span></th></tr></thead><tbody id="glo"></tbody></table>
+<p class="small"><span class="bn">সূত্র: GloVe পেপার, Pennington et al., 2014</span><span class="en">Source: the GloVe paper, Pennington et al., 2014</span></p>
+</div><div>
+<h3>fastText</h3>
+<p class="bn">শব্দকে অক্ষরের টুকরায় (n-gram) ভাঙে। তাই অচেনা বা ভুল বানানের শব্দেরও vector দিতে পারে। <code>&lt;</code> ও <code>&gt;</code> হলো শব্দের শুরু ও শেষ।</p>
+<p class="en">It splits words into character pieces (n-grams), so it can build a vector even for unseen or misspelt words. <code>&lt;</code> and <code>&gt;</code> mark the start and end.</p>
+<div class="seg" id="f-c"></div>
+<label for="f-a"><span class="bn">চেনা শব্দ</span><span class="en">Known word</span></label><input type="text" id="f-a">
+<label for="f-b"><span class="bn">নতুন শব্দ</span><span class="en">New word</span></label><input type="text" id="f-b">
+<div id="f-o"></div>
+</div></div>
+<h3>Pretrained embeddings</h3>
+<p class="bn">অন্যের বিশাল ডেটায় train করা vector সরাসরি ব্যবহার করা যায়। আপনার ডেটা কম হলে এটাই ভালো পথ।</p>
+<p class="en">You can directly use vectors that others trained on huge data. This is the better route when you have little data.</p>
+<pre>import gensim.downloader as api
+glove = api.load("glove-wiki-gigaword-50")
+glove.most_similar("cricket")</pre>
+</div></section>
+
+<section id="ml"><div class="wrap">
+<h2><span class="bn">Vector দিয়ে model সিদ্ধান্ত নেয়</span><span class="en">Models decide using the vectors</span></h2>
+<p class="bn">নিচের classifier সত্যিই চলে। এটি আপনার লেখার vector-কে প্রতিটি শ্রেণির গড় vector-এর সঙ্গে মেলায় (nearest centroid, cosine similarity)।</p>
+<p class="en">The classifier below really runs. It compares your text's vector with the average vector of each class (nearest centroid, cosine similarity).</p>
+<div class="story" id="s-ml"></div>
+<h3><span class="bn">এবার নিজে চালিয়ে দেখুন</span><span class="en">Now try it live</span></h3>
+<div class="two"><div>
+<div class="seg" id="m-c"></div>
+<label for="m-t"><span class="bn">পরীক্ষা করার লেখা (ইংরেজিতে)</span><span class="en">Text to test</span></label><input type="text" id="m-t">
+<div class="seg" id="m-m"></div>
+<div id="m-o" aria-live="polite"></div>
+</div><div><h3 style="margin-top:12px">Training data</h3><div id="m-d"></div></div></div>
+<h3><span class="bn">sklearn-এ কোড</span><span class="en">The code in sklearn</span></h3>
+<pre>from sklearn.pipeline import make_pipeline
+from sklearn.feature_extraction.text import TfidfVectorizer
+from sklearn.linear_model import LogisticRegression
+
+model = make_pipeline(TfidfVectorizer(), LogisticRegression())
+model.fit(X_train, y_train)
+model.predict(["free money now"])</pre>
+<h3><span class="bn">Embedding হলে শব্দের vector-এর গড় নিন</span><span class="en">With embeddings, average the word vectors</span></h3>
+<p class="bn">Word2Vec প্রতি শব্দে একটি vector দেয়, কিন্তু model-এর লাগে প্রতি বাক্যে একটি। ধরি good = [0.8, 0.2] আর movie = [0.2, 0.6]। তাহলে "good movie" = [0.5, 0.4]।</p>
+<p class="en">Word2Vec gives one vector per word, but the model needs one per sentence. Say good = [0.8, 0.2] and movie = [0.2, 0.6]. Then "good movie" = [0.5, 0.4].</p>
+</div></section>
+
+<section id="llm"><div class="wrap">
+<h2><span class="bn">LLM প্রসঙ্গ দেখে অর্থ বদলায়</span><span class="en">LLMs change meaning with context</span></h2>
+<p class="bn">Word2Vec, GloVe ও fastText-এ একটি শব্দের vector সবসময় এক (static)। LLM-এ attention আশেপাশের শব্দ দেখে vector বদলে দেয় (contextual)।</p>
+<p class="en">In Word2Vec, GloVe and fastText a word always has the same vector (static). In an LLM, attention changes the vector by looking at the surrounding words (contextual).</p>
+<div class="story" id="s-llm"></div>
+<h3><span class="bn">এবার নিজে চালিয়ে দেখুন</span><span class="en">Now try it live</span></h3>
+<div class="seg" id="x-c"></div><div id="x-o"></div>
+<p class="small"><span class="bn">Vector-এর সংখ্যাগুলো বোঝানোর জন্য বানানো।</span><span class="en">The vector numbers are made up for illustration.</span></p>
+<h3><span class="bn">LLM-এর ভেতরের ধাপ</span><span class="en">Steps inside an LLM</span></h3>
+<ol class="flow" id="flow"></ol>
+<h3><span class="bn">এখন কোনটা কোথায় লাগে</span><span class="en">Where each is used today</span></h3>
+<table><thead><tr><th><span class="bn">পদ্ধতি</span><span class="en">Method</span></th><th><span class="bn">LLM-এর ভেতরে?</span><span class="en">Inside LLMs?</span></th><th><span class="bn">এখনকার ব্যবহার</span><span class="en">Use today</span></th></tr></thead><tbody id="use"></tbody></table>
+</div></section>
+</main>
+<script>
+{
+const $=i=>document.getElementById(i),R=document.documentElement;
+const h=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const T=(b,e)=>`<span class="bn">${b}</span><span class="en">${e}</span>`;
+const tok=s=>s.toLowerCase().match(/[\p{L}\p{M}\p{N}_]{2,}/gu)||[];
+const lines=s=>s.split('\n').map(x=>x.trim()).filter(Boolean).slice(0,8);
+const cnt=(a,w)=>a.filter(x=>x===w).length;
+const cos=(a,b)=>{let d=0,p=0,q=0;a.forEach((x,i)=>{d+=x*b[i];p+=x*x;q+=b[i]*b[i]});return p&&q?d/Math.sqrt(p*q):0};
+const f=(x,n=2)=>x.toFixed(n);
+const note=t=>t?`<p class="note">${T(t[0],t[1])}</p>`:'';
+
+$('stairs').innerHTML=[['#bow','BoW',28,'শব্দ গোনে','counts words'],['#tfidf','TF-IDF',41,'গুরুত্ব মাপে','weighs importance'],['#w2v','Word2Vec',54,'অর্থ শেখে','learns meaning'],['#glove','GloVe, fastText',69,'পুরো corpus ও শব্দের টুকরা দেখে','uses the whole corpus and word pieces'],['#llm','LLM',85,'প্রসঙ্গ বুঝে অর্থ বদলায়','adapts meaning to context']].map((s,i)=>`<a href="${s[0]}" style="height:${s[2]}%;--s:${['#ffd23f','#45d6c8','#ff9ccb','#ffab52','#c2a8ff'][i]};animation-delay:${i*.12}s"><b>${s[1]}</b>${T(s[3],s[4])}</a>`).join('')+'<div id="hop" aria-hidden="true"><b></b></div>';
+
+// step-by-step stories: q question, i intro, s steps [title, body], r remember, t practice, a answer; each text is [Bangla, English]
+const E=x=>`<span class="eq">${x}</span>`;
+const ST={
+bow:{q:['শুধু গুনে কি একটি বাক্য চেনা যায়?','Can you describe a sentence just by counting?'],i:['একটি বাক্যের সব শব্দ কেটে একটি ব্যাগে ঢেলে ঝাঁকান। এখন কোন শব্দ আগে ছিল জানা যাবে না, শুধু কোনটা কয়টা আছে জানা যাবে। এটাই Bag of Words।','Cut a sentence into words, drop them in a bag and shake it. You no longer know which word came first, only how many of each there are. That is Bag of Words.'],
+s:[[['1. দুটি বাক্য নিন','1. Take two sentences'],[E('A: red apple red ball')+E('B: blue ball'),E('A: red apple red ball')+E('B: blue ball')]],
+[['2. আলাদা শব্দের তালিকা করুন','2. List the distinct words'],['প্রতিটি শব্দ একবার করে, বর্ণক্রমে। এটাই vocabulary।'+E('apple, ball, blue, red'),'Each word once, in alphabetical order. This is the vocabulary.'+E('apple, ball, blue, red')]],
+[['3. প্রতিটি শব্দ গুনুন','3. Count each word'],['A-তে red আছে 2 বার, blue নেই।'+E('A = [1, 1, 0, 2]')+E('B = [0, 1, 1, 0]'),'A has red twice and no blue.'+E('A = [1, 1, 0, 2]')+E('B = [0, 1, 1, 0]')]]],
+r:['মনে রাখুন: BoW জানে কোন শব্দ কয়টা আছে, কিন্তু জানে না কোনটা আগে আর অর্থ কী।','Remember: BoW knows how many of each word there are, but not their order or meaning.'],
+t:['একই তালিকা দিয়ে "blue apple blue"-এর vector কত?','With the same list, what is the vector of "blue apple blue"?'],a:['[1, 0, 2, 0]। apple 1 বার, ball নেই, blue 2 বার, red নেই।','[1, 0, 2, 0]. apple once, no ball, blue twice, no red.']},
+tfidf:{q:['এই লেখাটা আসলে কোন শব্দটা নিয়ে?','Which word is this text really about?'],i:['তিনজন ছাত্র একটি করে লাইন লিখেছে: (1) the cricket match was cricket history, (2) the football match was long, (3) the history exam was hard। প্রথমটি যে cricket নিয়ে, তা আপনি দেখেই বলবেন। কারণ শব্দটি এখানে বারবার আছে, আর অন্য কারও লাইনে নেই।','Three students each wrote a line: (1) the cricket match was cricket history, (2) the football match was long, (3) the history exam was hard. You can see the first is about cricket: the word is repeated there, and nobody else used it.'],
+s:[[['1. TF: এখানে কত বেশি?','1. TF: how frequent here?'],['লাইন 1-এ 6টি শব্দ, cricket 2 বার।'+E('TF = 2/6 = 0.333'),'Line 1 has 6 words, and cricket occurs twice.'+E('TF = 2/6 = 0.333')]],
+[['2. IDF: সবার মধ্যে কত বিরল?','2. IDF: how rare overall?'],['3টি লাইনের মাত্র 1টিতে cricket আছে।'+E('IDF = log₁₀(3/1) = 0.477'),'Only 1 of the 3 lines has cricket.'+E('IDF = log₁₀(3/1) = 0.477')]],
+[['3. দুটি গুণ করুন','3. Multiply the two'],[E('0.333 × 0.477 = 0.159')+'মান বেশি হতে দুটোই লাগে: এখানে বেশি, অন্য জায়গায় কম।',E('0.333 × 0.477 = 0.159')+'A high score needs both: frequent here and rare elsewhere.']],
+[['4. অন্য শব্দের সঙ্গে তুলনা','4. Compare with other words'],['match আর the-এর TF সমান (1/6), তবু মান আলাদা।'+E('match: 0.167 × log₁₀(3/2) = 0.029')+E('the: 0.167 × log₁₀(3/3) = 0'),'match and the have the same TF (1/6), yet different scores.'+E('match: 0.167 × log₁₀(3/2) = 0.029')+E('the: 0.167 × log₁₀(3/3) = 0')]]],
+r:['মনে রাখুন: TF দেখে শব্দটি এই লেখায় কত বেশি, IDF দেখে সব লেখার মধ্যে কত বিরল।','Remember: TF is how frequent a word is in this text, IDF is how rare it is across all texts.'],
+t:['লাইন 2-এ football-এর TF-IDF কত?','What is the TF-IDF of football in line 2?'],a:['TF = 1/5 = 0.2, IDF = log₁₀(3/1) = 0.477, তাই TF-IDF = 0.2 × 0.477 = 0.095।','TF = 1/5 = 0.2, IDF = log₁₀(3/1) = 0.477, so TF-IDF = 0.2 × 0.477 = 0.095.']},
+w2v:{q:['অচেনা শব্দের অর্থ কীভাবে আন্দাজ করেন?','How do you guess what a new word means?'],i:['"I drink hot ___ every morning." ফাঁকা জায়গায় tea-ও বসে, coffee-ও বসে, কিন্তু car বসে না। যে শব্দগুলো একই জায়গায় বসে, তাদের অর্থও কাছাকাছি। Word2Vec এই বুদ্ধিই কাজে লাগায়।','"I drink hot ___ every morning." Both tea and coffee fit the gap, but car does not. Words that fit the same places have similar meanings. Word2Vec uses exactly this idea.'],
+s:[[['1. একটি অনুমানের খেলা','1. A guessing game'],['বাক্য: I eat rice, window = 1'+E('CBOW: I, rice → eat')+E('Skip-gram: eat → I, eat → rice'),'Sentence: I eat rice, window = 1'+E('CBOW: I, rice → eat')+E('Skip-gram: eat → I, eat → rice')]],
+[['2. ভুল হলে সংখ্যা একটু বদলায়','2. A wrong guess nudges the numbers'],['শুরুতে প্রতিটি শব্দের vector এলোমেলো। প্রতিবার ভুল থেকে শিখে সংখ্যাগুলো একটু ঠিক হয়। এমন চলে লাখ লাখ বার।','Every word starts with a random vector. Each mistake corrects the numbers a little, and this repeats millions of times.']],
+[['3. একই রকম শব্দ কাছে আসে','3. Similar words end up close'],[E('tea = [0.9, 0.1]')+E('coffee = [0.8, 0.2]')+E('car = [0.1, 0.9]')+'মিল (cosine): tea ও coffee 0.99, tea ও car 0.22। সংখ্যাগুলো নমুনা।',E('tea = [0.9, 0.1]')+E('coffee = [0.8, 0.2]')+E('car = [0.1, 0.9]')+'Similarity (cosine): tea and coffee 0.99, tea and car 0.22. Sample numbers.']]],
+r:['মনে রাখুন: CBOW আশেপাশের শব্দ থেকে মাঝেরটা, Skip-gram মাঝেরটা থেকে আশেপাশের শব্দ অনুমান করে।','Remember: CBOW guesses the centre from its neighbours, Skip-gram guesses the neighbours from the centre.'],
+t:['"cats drink milk" বাক্যে মাঝের শব্দ drink, window = 1। Skip-gram-এর জোড়াগুলো কী?','In "cats drink milk" the centre is drink and window = 1. What are the Skip-gram pairs?'],a:['drink → cats এবং drink → milk।','drink → cats and drink → milk.']},
+glove:{q:['GloVe: কে কার সঙ্গে বেশি ঘোরে?','GloVe: which words hang out together?'],i:['কারও বন্ধুদের দেখলে মানুষটি সম্পর্কে ধারণা পাওয়া যায়। GloVe পুরো corpus পড়ে গোনে কোন শব্দ কার পাশে কতবার আসে, তারপর অনুপাত দেখে।','You can learn about a person from their friends. GloVe reads the whole corpus, counts which words appear beside which, and then looks at the ratios.'],
+s:[[['1. পাশাপাশি আসা গুনুন','1. Count the neighbours'],['ধরি 100 বারের মধ্যে solid শব্দটি:'+E('ice-এর পাশে 8 বার')+E('steam-এর পাশে 1 বার'),'Say that out of 100 times, the word solid appears:'+E('8 times beside ice')+E('1 time beside steam')]],
+[['2. অনুপাত নিন','2. Take the ratio'],[E('solid: 8/1 = 8')+E('water: 30/30 = 1')+E('gas: 1/10 = 0.1'),E('solid: 8/1 = 8')+E('water: 30/30 = 1')+E('gas: 1/10 = 0.1')]],
+[['3. অনুপাত কী বলে','3. What the ratio tells you'],['1-এর অনেক বেশি: ice-এর শব্দ। 1-এর অনেক কম: steam-এর শব্দ। 1-এর কাছে: পার্থক্য করে না। GloVe এমন vector শেখে যাতে এই সম্পর্ক থাকে।','Far above 1: an ice word. Far below 1: a steam word. Near 1: it does not tell them apart. GloVe learns vectors that keep these relationships.']]],
+r:['মনে রাখুন: Word2Vec ছোট window ধরে ধরে শেখে, GloVe পুরো corpus-এর গোনা টেবিল থেকে শেখে।','Remember: Word2Vec learns window by window, GloVe learns from a table of counts for the whole corpus.'],
+t:['fashion শব্দটি ice-এর পাশে 2 বার, steam-এর পাশেও 2 বার। অনুপাত কত, মানে কী?','fashion appears 2 times beside ice and 2 times beside steam. What is the ratio, and what does it mean?'],a:['2/2 = 1। তাই fashion দিয়ে ice আর steam আলাদা করা যায় না।','2/2 = 1. So fashion does not help tell ice from steam.']},
+ft:{q:['fastText: না দেখা শব্দ কি বোঝা যায়?','fastText: can you understand a word you never saw?'],i:['আপনি cat চেনেন, কিন্তু cats কখনো দেখেননি। তবু বুঝবেন, কারণ ভেতরে cat আছে। fastText-ও শব্দের টুকরা দেখে এভাবে বোঝে।','You know cat but have never seen cats. You would still understand it, because cat is inside it. fastText does the same by looking at pieces of words.'],
+s:[[['1. চেনা শব্দ ভাঙুন','1. Split the known word'],['শুরুতে &lt; আর শেষে &gt; দিয়ে 3 অক্ষরের টুকরা করুন।'+E('&lt;cat&gt; → &lt;ca, cat, at&gt;'),'Add &lt; at the start and &gt; at the end, then take 3-letter pieces.'+E('&lt;cat&gt; → &lt;ca, cat, at&gt;')]],
+[['2. নতুন শব্দ ভাঙুন','2. Split the new word'],[E('&lt;cats&gt; → &lt;ca, cat, ats, ts&gt;')+'4টির মধ্যে 2টি আগে থেকেই চেনা: &lt;ca ও cat।',E('&lt;cats&gt; → &lt;ca, cat, ats, ts&gt;')+'2 of the 4 are already known: &lt;ca and cat.']],
+[['3. টুকরার vector মেলান','3. Combine the pieces'],['টুকরাগুলোর vector একসঙ্গে করলেই cats-এর vector হয়। Word2Vec এখানে কিছুই দিতে পারত না।','Combining the vectors of the pieces gives a vector for cats. Word2Vec could give nothing here.']]],
+r:['মনে রাখুন: fastText শব্দকে টুকরা করে, তাই OOV আর ভুল বানানও সামলাতে পারে।','Remember: fastText splits words into pieces, so it can handle OOV words and typos.'],
+t:['hat-এর 3 অক্ষরের টুকরা কী কী? cat-এর সঙ্গে কোনটি মেলে?','What are the 3-letter pieces of hat? Which one does it share with cat?'],a:['&lt;ha, hat, at&gt;। cat-এর সঙ্গে মেলে at&gt;।','&lt;ha, hat, at&gt;. It shares at&gt; with cat.']},
+ml:{q:['নতুন মেসেজটি spam কি না, model কীভাবে বোঝে?','How does a model decide if a message is spam?'],i:['আপনি আগে অনেক spam দেখেছেন, তাই নতুন একটি দেখলেই মিলিয়ে নেন। Model-ও তাই করে, তবে লেখার বদলে vector মেলায়।','You have seen many spam messages, so you compare a new one with them. A model does the same, but compares vectors instead of text.'],
+s:[[['1. পুরোনো মেসেজ থেকে শেখা','1. Learn from old messages'],['শুধু free ও class শব্দ দুটি গুনি। গড় vector:'+E('spam = [2, 0]')+E('not spam = [0, 2]'),'Count only the words free and class. The average vectors:'+E('spam = [2, 0]')+E('not spam = [0, 2]')]],
+[['2. নতুন মেসেজকে vector করা','2. Turn the new message into a vector'],['free 2 বার, class 1 বার।'+E('"free free class" = [2, 1]'),'free twice, class once.'+E('"free free class" = [2, 1]')]],
+[['3. কার বেশি কাছে?','3. Which one is closer?'],[E('spam: √(0² + 1²) = 1')+E('not spam: √(2² + 1²) = 2.24')+'spam-এর দূরত্ব কম, তাই উত্তর spam। নিচের classifier দূরত্বের বদলে cosine মিল দেখে, ধারণা একই।',E('spam: √(0² + 1²) = 1')+E('not spam: √(2² + 1²) = 2.24')+'spam is nearer, so the answer is spam. The classifier below uses cosine similarity instead of distance, but the idea is the same.']]],
+r:['মনে রাখুন: লেখা → vector → model → উত্তর। Vector ভালো হলে model-ও ভালো হয়।','Remember: text → vector → model → answer. Better vectors give a better model.'],
+t:['"class class free" মেসেজটি কোন শ্রেণির?','Which class is the message "class class free"?'],a:['Vector [1, 2]। spam থেকে দূরত্ব √(1² + 2²) = 2.24, not spam থেকে 1। তাই not spam।','The vector is [1, 2]. Its distance is √(1² + 2²) = 2.24 from spam and 1 from not spam. So it is not spam.']},
+llm:{q:['"bank" মানে নদীর তীর, নাকি টাকার ব্যাংক?','Does "bank" mean a river side or a money bank?'],i:['শুধু শব্দটি দেখে বলা যায় না। পাশে river থাকলে তীর, account থাকলে টাকার ব্যাংক। আপনি পাশের শব্দ দেখেন, LLM-ও তাই করে। এর নাম attention।','You cannot tell from the word alone. Beside river it is a river side, beside account it is a money bank. You look at the nearby words, and so does an LLM. This is called attention.'],
+s:[[['1. শুরুতে অর্থ অস্পষ্ট','1. The meaning starts unclear'],['ধরি vector = [টাকা, নদী]'+E('bank = [0.5, 0.5]')+E('river = [0, 1], account = [1, 0]'),'Say vector = [money, river]'+E('bank = [0.5, 0.5]')+E('river = [0, 1], account = [1, 0]')]],
+[['2. পাশে river থাকলে','2. With river nearby'],['ধরি attention 40% bank, 60% river নেয়।'+E('0.4 × [0.5, 0.5] + 0.6 × [0, 1] = [0.2, 0.8]')+'এখন নদীর অর্থ বেশি।','Say attention takes 40% bank and 60% river.'+E('0.4 × [0.5, 0.5] + 0.6 × [0, 1] = [0.2, 0.8]')+'Now it leans to river.']],
+[['3. পাশে account থাকলে','3. With account nearby'],[E('0.4 × [0.5, 0.5] + 0.6 × [1, 0] = [0.8, 0.2]')+'একই শব্দ, আলাদা vector। আসল LLM-এ অনেক বড় vector আর অনেক layer থাকে, এটি সরল রূপ।',E('0.4 × [0.5, 0.5] + 0.6 × [1, 0] = [0.8, 0.2]')+'Same word, different vector. This is simplified: a real LLM has much larger vectors and many layers.']]],
+r:['মনে রাখুন: Word2Vec-এ এক শব্দের এক vector (static), LLM-এ প্রসঙ্গ অনুযায়ী আলাদা vector (contextual)।','Remember: Word2Vec has one vector per word (static), an LLM has a different one for each context (contextual).'],
+t:['পাশে loan = [1, 0] আছে, attention 50% bank ও 50% loan নেয়। bank-এর নতুন vector কত?','loan = [1, 0] is nearby, and attention takes 50% bank and 50% loan. What is the new vector for bank?'],a:['0.5 × [0.5, 0.5] + 0.5 × [1, 0] = [0.75, 0.25]। অর্থাৎ টাকার ব্যাংক।','0.5 × [0.5, 0.5] + 0.5 × [1, 0] = [0.75, 0.25]. So it means a money bank.']}};
+for(const k in ST){const x=ST[k];$('s-'+k).innerHTML=`<h3>${T(...x.q)}</h3><p>${T(...x.i)}</p><ol style="--k:${x.s.length===4?2:3}">${x.s.map(v=>`<li><b>${T(...v[0])}</b>${T(...v[1])}</li>`).join('')}</ol><p class="rem">${T(...x.r)}</p><p><b>${T('নিজে করুন:','Your turn:')}</b> ${T(...x.t)}</p><details><summary>${T('উত্তর দেখুন','Show answer')}</summary><p>${T(...x.a)}</p></details>`}
+
+const BOW=[
+{n:['ক্রম হারায়','Order is lost'],t:'dog bites man\nman bites dog',x:['দুই বাক্যের অর্থ উল্টো, কিন্তু vector হুবহু এক।','The sentences mean opposite things, yet the vectors are identical.']},
+{n:['অর্থ বোঝে না','No meaning'],t:'good movie\ngreat movie\nbad movie',x:['good-এর সঙ্গে great-এর যত মিল, bad-এরও তত। BoW অর্থ জানে না।','good is as similar to great as it is to bad. BoW knows no meaning.']},
+{n:['গোনা কাজে লাগে','Counting helps'],t:'free money free prize\ncall me after class\nfree prize call now',x:['free, prize-এর মতো শব্দ গুনেই spam ধরার ভালো সূত্র মেলে।','Just counting words like free and prize gives a good spam clue.']}];
+const TF=[
+{n:['ক্রিকেট','Cricket'],t:'the cricket match was cricket history\nthe football match was long\nthe history exam was hard',x:['the ও was সব document-এ আছে, তাই IDF = log(3/3) = 0। cricket শুধু একটিতে, তাই সবচেয়ে গুরুত্বপূর্ণ।','the and was are in every document, so IDF = log(3/3) = 0. cricket is in only one, so it matters most.']},
+{n:['ফোন রিভিউ','Phone reviews'],t:'the battery is good the battery lasts\nthe camera is good\nthe screen is bright',x:['battery শব্দটিই বলে দেয় প্রথম রিভিউটি কী নিয়ে।','The word battery tells you what the first review is about.']},
+{n:['খবর','News'],t:'the bank raised interest rates\nthe river flooded the village\nthe bank opened in the village',x:['bank দুটি খবরে আছে, তাই interest-এর চেয়ে কম মান পায়।','bank is in two stories, so it scores lower than interest.']}];
+const W=[['ভাত খাওয়া','Eating rice','i eat rice every day',1],['বিড়াল','The cat','the cat sits on the mat',2],['পড়াশোনা','Studying','students read books before exams',2]];
+const F=[
+['playing','played',['রূপ বদলেছে','Different form'],['একই মূল play থাকায় টুকরা মেলে।','They share the root play, so pieces match.']],
+['cricket','crickett',['ভুল বানান','Misspelling'],['ভুল বানান হলেও প্রায় সব টুকরা এক।','Despite the typo, nearly all pieces match.']],
+['happiness','unhappiness',['নতুন উপসর্গ','New prefix'],['গঠনের মিল ধরা পড়ে। তবে অর্থ উল্টো, অর্থাৎ টুকরার মিল মানেই অর্থের মিল নয়।','The shared form is caught. But the meaning is opposite, so matching pieces do not guarantee matching meaning.']]];
+const M=[
+{n:['Spam ধরা','Spam filter'],q:'claim your free money',c:['spam','not spam'],d:[['win free money now','claim your free prize','free offer click now'],['see you in class tomorrow','please send the class notes','meeting moved to tomorrow']]},
+{n:['রিভিউ','Reviews'],q:'great story and amazing acting',c:['positive','negative'],d:[['great movie amazing story','loved the acting','wonderful and great fun'],['boring movie terrible story','hated the ending','terrible waste of time']]},
+{n:['খবরের বিষয়','News topic'],q:'the team won the final match',c:['sports','technology'],d:[['team won the cricket match','player scored a goal','final match ended in a draw'],['new phone has faster chip','software update fixes bug','company launched the new laptop']]}];
+const X=[
+{n:'bank',s:[['we sat on the river bank',['sat','river'],'নদীর তীর','river side',[.9,.1,.2,.7]],['i opened a bank account',['opened','account'],'টাকার ব্যাংক','money bank',[.1,.8,.9,.2]]],v:[.5,.4,.6,.4]},
+{n:'bat',s:[['a bat flew out of the cave',['flew','cave'],'বাদুড়','the animal',[.8,.2,.1,.9]],['he hit the ball with a bat',['hit','ball'],'খেলার ব্যাট','sports bat',[.2,.9,.6,.1]]],v:[.5,.6,.3,.5]},
+{n:'apple',s:[['i ate a sweet apple',['ate','sweet'],'ফল','the fruit',[.9,.3,.1,.6]],['apple released a new phone',['released','phone'],'কোম্পানি','the company',[.1,.7,.9,.3]]],v:[.5,.5,.6,.4]}];
+
+const S={bow:{e:0,t:BOW[0].t},tf:{e:0,t:TF[0].t,d:0,m:0},w:{e:0,t:W[0][2],w:1,m:0,c:1},f:{e:0,a:F[0][0],b:F[0][1]},m:{e:0,t:M[0].q,m:1},x:{e:0}};
+
+// a row of choice buttons; go(i) runs on click
+const pick=(id,names,cur,go)=>{const el=$(id);if(el.childElementCount!==names.length)el.innerHTML=names.map(n=>`<button type="button">${n}</button>`).join('');[...el.children].forEach((b,i)=>{b.setAttribute('aria-pressed',i===cur);b.onclick=()=>{stopW();go(i);replay(el.closest('.two')||$('x-o'))}})};
+// restart the entrance animations inside a box
+const replay=el=>{el.classList.remove('go');void el.offsetWidth;el.querySelectorAll('.bar i,.words>*,td.n,path[pathLength],li').forEach(x=>x.style.animationDelay=Math.min([...x.parentNode.children].indexOf(x)*(x.tagName==='LI'?250:50),1500)+'ms');el.classList.add('go')};
+let wt=0;
+const wLabel=()=>{$('w-p').innerHTML=wt?T('❚❚ থামান','❚❚ Pause'):T('▶ Window চালান','▶ Slide the window')};
+const stopW=()=>{clearInterval(wt);wt=0;wLabel()};
+
+function bow(){
+ const s=S.bow;pick('bow-c',BOW.map(b=>T(...b.n)),s.e,i=>{S.bow={e:i,t:BOW[i].t};$('bow-t').value=BOW[i].t;bow()});
+ const L=lines(s.t),D=L.map(tok),V=[...new Set(D.flat())].sort(),A=D.map(d=>V.map(w=>cnt(d,w)));
+ $('bow-n').innerHTML=note(s.e>=0&&BOW[s.e].x);
+ if(!V.length){$('bow-o').innerHTML=`<p>${T('বাক্য লিখলে vector দেখা যাবে।','Type a sentence to see its vector.')}</p>`;return}
+ const z=A.flat().filter(x=>!x).length,all=A.length*V.length;
+ $('bow-o').innerHTML=`<div class="scroll"><table><thead><tr><th>${T('বাক্য','Sentence')}</th>${V.map(w=>`<th class="n">${h(w)}</th>`).join('')}</tr></thead><tbody>${A.map((r,i)=>`<tr><td>${h(L[i])}</td>${r.map(x=>`<td class="n ${x?'hit':'z'}">${x}</td>`).join('')}</tr>`).join('')}</tbody></table></div><div class="facts">${A.slice(1).map((r,i)=>`<div><div class="big">${f(cos(A[0],r))}</div>${T(`বাক্য 1 ও ${i+2}-এর মিল (cosine)`,`similarity of sentences 1 and ${i+2} (cosine)`)}</div>`).join('')}<div><div class="big">${Math.round(z/all*100)}%</div>${T('ঘর শূন্য','of cells are zero')}</div></div><p class="small">${T('CountVectorizer-এর মতো এখানেও এক অক্ষরের শব্দ বাদ যায়।','Like CountVectorizer, this drops one-letter words.')}</p>`;
+}
+function weights(D,V,sk){
+ const N=D.length,idf=V.map(w=>{const d=D.filter(x=>x.includes(w)).length;return sk?Math.log((1+N)/(1+d))+1:Math.log10(N/d)});
+ return{idf,A:D.map(d=>{const r=V.map((w,i)=>(sk?cnt(d,w):cnt(d,w)/(d.length||1))*idf[i]);if(!sk)return r;const l=Math.hypot(...r)||1;return r.map(x=>x/l)})};
+}
+function tf(){
+ const s=S.tf;pick('tf-c',TF.map(b=>T(...b.n)),s.e,i=>{S.tf={...s,e:i,t:TF[i].t,d:0};$('tf-t').value=TF[i].t;tf()});
+ pick('tf-m',[T('বইয়ের সূত্র','Textbook'),'TfidfVectorizer'],s.m,i=>{s.m=i;tf()});
+ const D=lines(s.t).map(tok).filter(d=>d.length),V=[...new Set(D.flat())].sort();
+ s.d=Math.max(0,Math.min(s.d,D.length-1));
+ pick('tf-d',D.map((_,i)=>'Document '+(i+1)),s.d,i=>{s.d=i;tf()});
+ $('tf-n').innerHTML=s.m?note(['sklearn-এর সূত্র: IDF = ln((1+N)/(1+df)) + 1, TF = শুধু সংখ্যা, শেষে পুরো vector-কে দৈর্ঘ্য 1 করা হয়। তাই the-এর মান 0 হয় না।','sklearn uses IDF = ln((1+N)/(1+df)) + 1, TF = the raw count, then scales the vector to length 1. So the does not become 0.']):note(s.e>=0&&TF[s.e].x);
+ if(!D.length){$('tf-o').innerHTML='';return}
+ const{idf,A}=weights(D,V,s.m),d=D[s.d],rows=V.map((w,i)=>({w,i,c:cnt(d,w),v:A[s.d][i]})).filter(r=>r.c).sort((a,b)=>b.v-a.v),mx=rows[0].v||1,t=rows[0],nz=A.flat().filter(x=>x>1e-12).length;
+ $('tf-o').innerHTML=rows.map(r=>`<div class="bar"><span>${h(r.w)}</span><i style="width:${r.v/mx*100}%"></i><b>${f(r.v,3)}</b></div>`).join('')
+ +(s.m?'':`<p><b>${h(t.w)}:</b> TF = ${t.c}/${d.length} = ${f(t.c/d.length,3)}, IDF = log₁₀(${D.length}/${D.filter(x=>x.includes(t.w)).length}) = ${f(idf[t.i],3)}, TF-IDF = <b>${f(t.v,3)}</b></p>`)
+ +`<h3>Sparse matrix</h3><p>${T('Computer সব document একটি বড় টেবিলে সাজায়: প্রতি সারিতে একটি document, প্রতি কলামে একটি শব্দ, ঘরে TF-IDF মান। শব্দটি ওই document-এ না থাকলে মান 0।','The computer puts all documents in one big table: a row per document, a column per word, and the TF-IDF score in each cell. If the word is not in that document, the score is 0.')}</p>
+<div class="scroll"><table class="sp"><thead><tr><th>Doc</th>${V.map(w=>`<th class="n">${h(w)}</th>`).join('')}</tr></thead><tbody>${A.map((r,i)=>`<tr><td><b>${i+1}</b></td>${r.map(x=>`<td class="n ${x>1e-12?'hit':'z'}">${x>1e-12?f(x,3):0}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
+<p>${T(`মোট ${D.length} × ${V.length} = ${D.length*V.length}টি ঘর, কিন্তু ${D.length*V.length-nz}টিতেই 0। 0 লিখে রেখে জায়গা নষ্ট না করে computer শুধু বাকি ${nz}টি মান আর তাদের ঠিকানা লিখে রাখে:`,`There are ${D.length} × ${V.length} = ${D.length*V.length} cells, but ${D.length*V.length-nz} of them are 0. Instead of wasting space on zeros, the computer writes down only the other ${nz} values and where they are:`)}</p>
+<div class="words">${A.flatMap((r,i)=>r.map((x,k)=>x>1e-12?`<span>Doc ${i+1}, ${h(V[k])}: <b>${f(x,3)}</b></span>`:'')).filter(Boolean).slice(0,12).join('')}${nz>12?`<span>+ ${nz-12}</span>`:''}</div>
+<p>${T('এই ছোট তালিকাটিই sparse matrix। তালিকায় যা নেই, তার মান 0 ধরে নেওয়া হয়।','This short list is the sparse matrix. Anything not on the list is taken to be 0.')}</p>`;
+}
+function w2v(){
+ const s=S.w;pick('w-c',W.map(x=>T(x[0],x[1])),s.e,i=>{S.w={...s,e:i,t:W[i][2],w:W[i][3],c:1};$('w-t').value=W[i][2];$('w-w').value=W[i][3];w2v()});
+ pick('w-m',['CBOW','Skip-gram'],s.m,i=>{s.m=i;w2v()});$('w-v').textContent=s.w;
+ const a=(s.t.toLowerCase().match(/[\p{L}\p{M}\p{N}_]+/gu)||[]).slice(0,20);s.c=Math.max(0,Math.min(s.c,a.length-1));
+ if(a.length<2){$('w-o').innerHTML=`<p>${T('অন্তত দুটি শব্দ লিখুন।','Type at least two words.')}</p>`;return}
+ const c=a.map((w,i)=>i).filter(i=>i!==s.c&&Math.abs(i-s.c)<=s.w),m=h(a[s.c]);
+ $('w-o').innerHTML=`<p>${T('একটি শব্দে চাপ দিয়ে মাঝের শব্দ বদলান:','Press a word to make it the centre word:')}</p><div class="words">${a.map((w,i)=>`<button type="button" data-i="${i}" aria-pressed="${i===s.c}" class="${c.includes(i)?'ctx':''}">${h(w)}</button>`).join('')}</div>`
+ +(s.m?`<p><b>${T('মাঝের শব্দ থেকে আশেপাশের শব্দ অনুমান','Predict the neighbours from the centre word')}</b></p>${c.map(i=>`<div class="words"><span class="hit">${m}</span><span>→ ${h(a[i])}</span></div>`).join('')}<p>${T(`${c.length}টি training জোড়া। ধীর, তবে বিরল শব্দে ভালো।`,`${c.length} training pairs. Slower, but better for rare words.`)}</p>`
+ :`<p><b>${T('আশেপাশের শব্দ থেকে মাঝের শব্দ অনুমান','Predict the centre word from its neighbours')}</b></p><div class="words">${c.map(i=>`<span>${h(a[i])}</span>`).join('')}<span class="hit">→ ${m}</span></div><p>${T('1টি training উদাহরণ। দ্রুত, ঘন ঘন আসা শব্দে ভালো।','1 training example. Faster, and good for frequent words.')}</p>`);
+ $('w-o').querySelectorAll('button').forEach(b=>b.onclick=()=>{stopW();s.c=+b.dataset.i;w2v();$('w-o').querySelector(`[data-i="${s.c}"]`).focus()});
+}
+$('ana').innerHTML=[['man','king','woman','queen','রাজকীয়','royalty'],['France','Paris','Japan','Tokyo','রাজধানী','capital'],['walked','walking','swam','swimming','চলমান রূপ','-ing form']].map((a,k)=>`<div><svg viewBox="0 0 320 210" role="img" aria-label="${a[1]} - ${a[0]} + ${a[2]} = ${a[3]}"><defs><marker id="ar${k}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#e5267f"/></marker></defs>${[[50,165,85,55],[195,180,230,70]].map(p=>`<path d="M${p[0]} ${p[1]}L${p[2]-3} ${p[3]+9}" pathLength="1" stroke="#e5267f" stroke-width="4" marker-end="url(#ar${k})"/><circle cx="${p[0]}" cy="${p[1]}" r="6" fill="var(--ink)"/><circle cx="${p[2]}" cy="${p[3]}" r="6" fill="var(--ink)"/>`).join('')}<text x="30" y="192">${a[0]}</text><text x="65" y="38">${a[1]}</text><text x="175" y="205">${a[2]}</text><text x="205" y="53">${a[3]}</text><text class="bn" x="82" y="120">${a[4]}</text><text class="en" x="82" y="120">${a[5]}</text></svg><b>${a[1]} − ${a[0]} + ${a[2]} ≈ ${a[3]}</b></div>`).join('');
+$('glo').innerHTML=[['solid','8.9','ice-এর সঙ্গে বেশি','goes with ice'],['gas','0.085','steam-এর সঙ্গে বেশি','goes with steam'],['water','1.36','দুটির সঙ্গেই','goes with both'],['fashion','0.96','কোনোটির সঙ্গে নয়','goes with neither']].map(r=>`<tr><td>${r[0]}</td><td><b>${r[1]}</b></td><td>${T(r[2],r[3])}</td></tr>`).join('');
+function ft(){
+ const s=S.f;pick('f-c',F.map(x=>T(...x[2])),s.e,i=>{S.f={e:i,a:F[i][0],b:F[i][1]};$('f-a').value=F[i][0];$('f-b').value=F[i][1];ft()});
+ const g=w=>{const c=[...('<'+w.trim().toLowerCase().slice(0,30)+'>')];return c.length<3?[]:[...new Set(c.slice(2).map((_,i)=>c.slice(i,i+3).join('')))]};
+ const a=g(s.a),b=g(s.b),k=b.filter(x=>a.includes(x)),row=(x,y)=>`<div class="words">${x.map(p=>`<span class="${y.includes(p)?'hit':''}">${h(p)}</span>`).join('')}</div>`;
+ $('f-o').innerHTML=row(a,b)+row(b,a)+`<p>${T(`নতুন শব্দের ${b.length}টি টুকরার <b>${k.length}টি</b> আগে থেকেই চেনা।`,`<b>${k.length}</b> of the new word's ${b.length} pieces are already known.`)}</p>`+note(s.e>=0&&F[s.e][3])+`<p class="small">${T('এখানে শুধু 3 অক্ষরের টুকরা। আসল fastText সাধারণত 3 থেকে 6 অক্ষর নেয়।','Only 3-letter pieces here. Real fastText usually uses 3 to 6 letters.')}</p>`;
+}
+function ml(){
+ const s=S.m,e=M[s.e];pick('m-c',M.map(x=>T(...x.n)),s.e,i=>{S.m={...s,e:i,t:M[i].q};$('m-t').value=M[i].q;ml()});
+ pick('m-m',['BoW','TF-IDF'],s.m,i=>{s.m=i;ml()});
+ $('m-d').innerHTML=`<table><thead><tr><th>${T('লেখা','Text')}</th><th>${T('শ্রেণি','Class')}</th></tr></thead><tbody>${e.d.map((g,i)=>g.map(t=>`<tr><td>${t}</td><td><b>${e.c[i]}</b></td></tr>`).join('')).join('')}</tbody></table>`;
+ const D=e.d.flat().map(tok),V=[...new Set(D.flat())],w=weights(D,V,1),n=e.d[0].length,A=s.m?w.A:D.map(d=>V.map(x=>cnt(d,x))),q=tok(s.t),v=V.map((x,i)=>cnt(q,x)*(s.m?w.idf[i]:1));
+ const sc=[A.slice(0,n),A.slice(n)].map(g=>cos(v,V.map((_,i)=>g.reduce((t,r)=>t+r[i],0)/g.length))),tie=Math.abs(sc[0]-sc[1])<1e-9,best=sc[0]>sc[1]?0:1;
+ $('m-o').innerHTML=`<div class="big">${tie?T('বলা যাচ্ছে না','Can\'t tell'):e.c[best]}</div>${sc.map((x,i)=>`<div class="bar"><span>${e.c[i]}</span><i style="width:${x*100}%"></i><b>${f(x)}</b></div>`).join('')}<div class="words">${q.map(x=>`<span class="${V.includes(x)?'hit':''}">${h(x)}</span>`).join('')}</div><p>${T('রঙিন শব্দগুলো training-এ ছিল। বাকিগুলো OOV, তাই model উপেক্ষা করে।','Coloured words were in training. The rest are OOV, so the model ignores them.')}</p>`;
+}
+function ctx(){
+ const s=S.x,e=X[s.e];pick('x-c',X.map(x=>x.n),s.e,i=>{s.e=i;ctx()});const v=a=>'['+a.map(x=>x.toFixed(1)).join(', ')+']';
+ $('x-o').innerHTML=`<div class="two" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))">${e.s.map(q=>`<div><div class="words">${q[0].split(' ').map(w=>w===e.n?`<span class="hit">${w}</span>`:q[1].includes(w)?`<span style="background:var(--tint)">${w}</span>`:`<span>${w}</span>`).join('')}</div><div class="big">${T(q[2],q[3])}</div><p>Word2Vec: ${v(e.v)}<br><b>LLM: ${v(q[4])}</b></p></div>`).join('')}</div>`;
+}
+$('flow').innerHTML=[['Text','bank account','লেখা','the input'],['Tokens','bank | account','BPE-র মতো পদ্ধতিতে টুকরা','split by a method such as BPE'],['Token embedding','[0.5, 0.4, …]','প্রতি token-এ একটি vector','one vector per token'],['Attention','bank ↔ account','প্রসঙ্গ মেশায়','mixes in context'],['Next token','number, …','পরের token অনুমান','predicts what comes next']].map(x=>`<li><b>${x[0]}</b>${x[1]}<br>${T(x[2],x[3])}</li>`).join('');
+$('use').innerHTML=[['BoW','না','No','সহজ classification, baseline','Simple classification, baselines'],['TF-IDF','না','No','Search। এর আত্মীয় BM25 দিয়ে RAG-এ document খোঁজা হয়','Search. Its relative BM25 finds documents in RAG'],['Word2Vec, GloVe','সরাসরি না, embedding-এর ধারণাটি আছে','Not directly, but the embedding idea is','ছোট ও দ্রুত model','Small, fast models'],['fastText','না, তবে LLM-ও শব্দ টুকরা করে','No, but LLMs also split words','ভাষা শনাক্তকরণ, অচেনা শব্দ','Language detection, unseen words'],['Contextual embedding','<b>হ্যাঁ</b>','<b>Yes</b>','GPT, Claude, Gemini','GPT, Claude, Gemini']].map(r=>`<tr><td><b>${r[0]}</b></td><td>${T(r[1],r[2])}</td><td>${T(r[3],r[4])}</td></tr>`).join('');
+
+const setLang=l=>{S.lang=l;R.dataset.lang=l;R.lang=l;$('l-bn').setAttribute('aria-pressed',l==='bn');$('l-en').setAttribute('aria-pressed',l==='en');try{localStorage.setItem('ttv-lang',l)}catch{}};
+$('l-bn').onclick=()=>setLang('bn');$('l-en').onclick=()=>setLang('en');
+const on=(id,fn)=>$(id).addEventListener('input',e=>fn(e.target.value));
+on('bow-t',v=>{S.bow.t=v;S.bow.e=-1;bow()});on('tf-t',v=>{S.tf.t=v;S.tf.e=-1;tf()});
+on('w-t',v=>{S.w.t=v;S.w.e=-1;w2v()});on('w-w',v=>{S.w.w=+v;w2v()});
+on('f-a',v=>{S.f.a=v;S.f.e=-1;ft()});on('f-b',v=>{S.f.b=v;S.f.e=-1;ft()});on('m-t',v=>{S.m.t=v;ml()});
+const start=d=>{
+ if(d&&d.bow)Object.assign(S,d);let l=S.lang;try{l=l||localStorage.getItem('ttv-lang')}catch{}
+ setLang(l==='en'?'en':'bn');
+ $('bow-t').value=S.bow.t;$('tf-t').value=S.tf.t;$('w-t').value=S.w.t;$('w-w').value=S.w.w;$('f-a').value=S.f.a;$('f-b').value=S.f.b;$('m-t').value=S.m.t;
+ bow();tf();w2v();ft();ml();ctx();
+};
+document.addEventListener('input',e=>{stopW();e.target.closest('.two')?.classList.remove('go')},true);
+$('w-p').onclick=()=>{if(wt)return stopW();$('w-p').closest('.two').classList.remove('go');wt=setInterval(()=>{const n=(S.w.t.match(/[\p{L}\p{M}\p{N}_]+/gu)||[]).slice(0,20).length;S.w.c=n?(S.w.c+1)%n:0;w2v()},1100);wLabel()};
+wLabel();
+// the word "cat" hops up the stairs, shown as each method would store it
+const HOP=[['cat = 1',28],['0.159',41],['[.2 .9]',54],['ca+at',69],['cat = pet',85]],still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+let hi=still?4:0,ht=0;
+const hop=()=>{const e=$('hop');e.style.left=hi*20+10+'%';e.style.bottom=HOP[hi][1]+'%';e.firstChild.textContent=HOP[hi][0];e.classList.remove('j');void e.offsetWidth;e.classList.add('j')};
+const hopRun=on=>{clearInterval(ht);ht=on?setInterval(()=>{if(!document.hidden){hi=(hi+1)%5;hop()}},1700):0;$('hop-b').innerHTML=on?T('❚❚ Animation থামান','❚❚ Pause animation'):T('▶ Animation চালান','▶ Play animation')};
+$('hop-b').onclick=()=>hopRun(!ht);hop();hopRun(!still);
+const seen=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){seen.unobserve(e.target);replay(e.target)}}),{rootMargin:'0px 0px -8%'});
+document.querySelectorAll('.story,.wrap>.two,#ana,#x-o,#flow').forEach(e=>seen.observe(e));
+const hot=window.claude?.hot;hot?.snapshot?.(()=>S);
+if(hot?.ready)hot.ready(start);else start(hot?.data);
+}
+</script></body></html>
